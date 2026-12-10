@@ -1,0 +1,357 @@
+﻿/*
+    kodotsorsol() kesz 
+    tippetker() kesz 
+    kiertekel() kesz 
+    tablababerak() kesz 
+    tablatrajzol() kesz 
+    jatek() kesz 
+    fomenu() kesz 
+    dicsosegtabla()
+    account()
+    fomenuKiir() kesz
+    fomenuhasznalat() kesz
+    json tutorial: https://www.youtube.com/watch?v=Ltp-cE3134s
+*/
+
+using System.ComponentModel;
+using System.Net.Http.Headers;
+using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
+using System.Linq;
+using System.IO;
+using System.Text.Json;
+
+List<char> rejtettKod = new List<char>();
+List<char> felfedettKod = new List<char>();
+List<char> tippeltKod = new List<char>();
+char pUserI = ' ';
+bool gyozelem;
+
+int nehez = 10;
+int korokNehez = 15;
+
+int kozepes = 5;
+int korokKozepes = 15;
+
+int konnyu = 3;
+int korokKonnyu = 15;
+
+int winCounter = 0;
+int failcounter = 0;
+string felhasznaloNev = "";
+
+/* json */
+List<Player> leaderboard =
+[
+    new Player ("balinT", 100, 0),
+    new Player("Gyuri", 69, 710),
+    new Player ("Krisz", 40, 12),
+    new Player ("Domi", 74, 0),
+    new Player ("Trisztán", 67, 67),    
+];
+var options = new JsonSerializerOptions
+{
+    WriteIndented = true
+};
+
+ string json = JsonSerializer.Serialize(p, options); 
+File.WriteAllText("leaderboard.json", json);
+
+
+
+Player account()
+{
+    Console.Write("Kérlek add meg a felhasználóneved");
+    string felhasznalonev = Console.ReadLine();
+    foreach ( Player p in leaderboard)
+    {
+        if Player(Username) 
+    }
+    
+}
+
+void fomenuKiir()
+{
+    Console.ForegroundColor = ConsoleColor.Yellow;
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|    1.  Könnyű Játék    |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|    2.  Közepes Játék   |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|    3.  Nehéz Játék     |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|    4.  LeaderBoard     |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|   ESC    Kilépés       |");
+    Console.WriteLine("+------------------------+");
+    Console.ResetColor();
+}
+
+
+void fomenuhasznalat()
+{
+    do
+    {
+        fomenuKiir();
+        Console.WriteLine("Válassz menüpontot: ");
+        char input = Console.ReadKey(true).KeyChar;
+
+        switch (input)
+        {
+            case '1':
+                jatek(korokKonnyu, konnyu);
+                Console.WriteLine(winCounter);
+                Console.WriteLine(failcounter);
+
+                Thread.Sleep(2500);
+                Console.Clear();
+                break;
+
+            case '2':
+                jatek(korokKozepes, kozepes);
+                Console.WriteLine(winCounter);
+                Console.WriteLine(failcounter);
+
+                Thread.Sleep(2500);
+                break;
+
+            case '3':
+                jatek(korokNehez, nehez);
+                Console.WriteLine(winCounter);
+                Console.WriteLine(failcounter);
+
+                Thread.Sleep(2500);
+                break;
+
+            case '4':
+                string leaderboard = File.ReadAllText("leaderboard.json");
+                break;
+
+            /* a \x1b az escape-et jelöli, a .KeyChar miatt kell használni, mert nem az nem a lenyomott betű információját, hanem karakterét figyeli */
+            case '\x1b':
+                Environment.Exit(1);
+                break;
+
+            default:
+                Console.WriteLine("érvénytelen menüpont: ");
+                Thread.Sleep(1500);
+                Console.Clear();
+                break;
+        }
+
+    } while (true);
+}
+
+char jatekSorsol()
+{
+    int genSzam = Random.Shared.Next(1, 9);
+    if (genSzam == 1)
+    {
+        return 'p';
+    }
+    else if (genSzam == 2)
+    {
+        return 'k';
+    }
+    else if (genSzam == 3)
+    {
+        return 'z';
+    }
+    else if (genSzam == 4)
+    {
+        return 's';
+    }
+    else if (genSzam == 5)
+    {
+        return 'l';
+    }
+    else if (genSzam == 6)
+    {
+        return 'r';
+    }
+    else if (genSzam == 7)
+    {
+        return 'w';
+    }
+    else
+    {
+        return 'b';
+    }
+}
+
+void tablatFeltolt(int hany)
+{
+    for (int i = 0; i < hany; i++)
+    {
+        rejtettKod.Add(jatekSorsol());
+        tippeltKod.Add(' ');
+    }
+}
+
+void keszTablatRajzol()
+{
+    for (int i = 0; i < rejtettKod.Count; i++)
+    {
+        if (rejtettKod[i] == 'p')
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.Write($"{rejtettKod[i]} ");
+            Console.ResetColor();
+        }
+
+        else if (rejtettKod[i] == 'k')
+        {
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.Write($"{rejtettKod[i]} ");
+            Console.ResetColor();
+        }
+
+        else if (rejtettKod[i] == 'z')
+        {
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.Write($"{rejtettKod[i]} ");
+            Console.ResetColor();
+        }
+
+        else if (rejtettKod[i] == 's')
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.Write($"{rejtettKod[i]} ");
+            Console.ResetColor();
+        }
+
+        else if (rejtettKod[i] == 'l')
+        {
+            Console.ForegroundColor = ConsoleColor.DarkMagenta;
+            Console.Write($"{rejtettKod[i]} ");
+            Console.ResetColor();
+        }
+
+        else if (rejtettKod[i] == 'r')
+        {
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.Write($"{rejtettKod[i]} ");
+            Console.ResetColor();
+        }
+
+        else if (rejtettKod[i] == 'w')
+        {
+            Console.Write($"{rejtettKod[i]} ");
+        }
+
+        else if (rejtettKod[i] == 'b')
+        {
+            Console.ForegroundColor = ConsoleColor.Black;
+            Console.Write($"{rejtettKod[i]} ");
+            Console.ResetColor();
+        }
+    }
+}
+
+List<char> TippetKer() {
+    bool run = true;
+        for (int i = 0; i < tippeltKod.Count; i++)
+        {
+            do 
+            {
+                Console.Write("Adj egy színt, ami benne lehet: ");
+                bool bemenet = char.TryParse(Console.ReadLine(), out pUserI);
+                if (bemenet == true)
+                {
+                    if (pUserI == 'p' || pUserI == 'k' || pUserI == 'z' || pUserI == 'r' || pUserI == 'b' || pUserI == 'w' || pUserI == 'r' || pUserI == 'l' || pUserI == 's')
+                    {
+                        tippeltKod[i] = pUserI;
+                        run = false;
+                    }
+                    else 
+                    {
+                        Console.WriteLine("Nem megfelelő bemenet");
+                        break;
+                    }
+                }
+                else 
+                {
+                    Console.WriteLine("Nem megfelelő bemenet");
+                    break;
+                }    
+            } while (run);
+        
+        }
+    return felfedettKod;
+}
+
+void kiertekel()
+{
+    for (int i = 0; i < rejtettKod.Count; i++)
+    {
+        if (rejtettKod[i] == tippeltKod[i])
+        {
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.Write("*");
+            Console.ResetColor();
+        }
+        else if (rejtettKod[i] != tippeltKod[i] && rejtettKod.Contains(tippeltKod[i]))
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.Write("*");
+            Console.ResetColor();
+        }
+        else
+        {
+            Console.ForegroundColor= ConsoleColor.Red;
+            Console.WriteLine("*");
+            Console.ResetColor();
+        }
+
+    }
+}
+
+bool jatek(int korok, int nehezseg)
+{
+    tablatFeltolt(nehezseg);
+    for (int i = 0; i < korok; i++)
+    {
+        TippetKer();
+        kiertekel();
+        /* a system.linq beimportolása után működik, megnézi, hogy a két lista mind indexben, mind elemeiben megegyezik */
+        if (rejtettKod.SequenceEqual(tippeltKod))
+        {
+            Console.WriteLine("A játéknak vége, minden színt kitaláltál");
+            gyozelem = true;
+            winCounter++;
+            return gyozelem;
+        }
+    }
+    Console.WriteLine("A körök elfogytak, a játéknak vége");
+    failcounter++;
+    gyozelem = false;
+    return gyozelem;
+}
+
+fomenuhasznalat();
+
+/* json  */
+record Player(string Username, int wins, int looses);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
