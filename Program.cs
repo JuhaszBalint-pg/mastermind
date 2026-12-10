@@ -6,8 +6,8 @@
     tablatrajzol() kesz 
     jatek() kesz 
     fomenu() kesz 
-    dicsosegtabla()
-    account()
+    dicsosegtabla() 
+    account() kesz?
     fomenuKiir() kesz
     fomenuhasznalat() kesz
     json tutorial: https://www.youtube.com/watch?v=Ltp-cE3134s
@@ -54,20 +54,35 @@ var options = new JsonSerializerOptions
     WriteIndented = true
 };
 
- string json = JsonSerializer.Serialize(p, options); 
-File.WriteAllText("leaderboard.json", json);
-
-
-
-Player account()
+void account()
 {
     Console.Write("Kérlek add meg a felhasználóneved");
     string felhasznalonev = Console.ReadLine();
     foreach ( Player p in leaderboard)
     {
-        if Player(Username) 
+        if (p.Username == felhasznalonev)
+        {
+            felhasznalonev = p.Username;
+            winCounter = p.wins;
+            failcounter = p.looses;
+        }
+        else
+        {
+            Console.WriteLine($"Új fiók létrehozva: \n felhasználónév: {felhasznalonev},\ngyőzelmek: {winCounter},\n vereségek: {failcounter} ");
+            leaderboard.Add(new Player($"{felhasznalonev}", 0, 0));
+            string json = JsonSerializer.Serialize(p, options);
+            File.WriteAllText("leaderboard.json", json);
+        }
     }
     
+}
+
+void dicsosegtabla()
+{
+    foreach (Player p in leaderboard)
+    {
+        string json = JsonSerializer.Serialize(p, options);
+    }
 }
 
 void fomenuKiir()
@@ -130,6 +145,8 @@ void fomenuhasznalat()
             /* a \x1b az escape-et jelöli, a .KeyChar miatt kell használni, mert nem az nem a lenyomott betű információját, hanem karakterét figyeli */
             case '\x1b':
                 Environment.Exit(1);
+
+
                 break;
 
             default:
