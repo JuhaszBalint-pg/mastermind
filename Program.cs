@@ -44,10 +44,10 @@ string felhasznaloNev = "";
 List<Player> leaderboard =
 [
     new Player ("balinT", 100, 0),
-    new Player("Gyuri", 69, 710),
+    new Player("Gyuri", 69, 420),
     new Player ("Krisz", 40, 12),
     new Player ("Domi", 74, 0),
-    new Player ("Trisztán", 67, 67),    
+    new Player ("Trisztan", 67, 67),    
 ];
 var options = new JsonSerializerOptions
 {
@@ -56,24 +56,27 @@ var options = new JsonSerializerOptions
 
 void account()
 {
-    Console.Write("Kérlek add meg a felhasználóneved");
+    bool newUser = false;
+    Console.Write("Kérlek add meg a felhasználóneved (ne használj ékezetet!) ");
     string felhasznalonev = Console.ReadLine();
-    foreach ( Player p in leaderboard)
+    for (int i = 0; i < leaderboard.Count; i++)
     {
-        if (p.Username == felhasznalonev)
+        if (leaderboard[i].Username == felhasznalonev)
         {
-            felhasznalonev = p.Username;
-            winCounter = p.wins;
-            failcounter = p.looses;
+            felhasznalonev = leaderboard[i].Username;
+            winCounter = leaderboard[i].wins;
+            failcounter = leaderboard[i].looses;
         }
         else
         {
-            Console.WriteLine($"Új fiók létrehozva: \n felhasználónév: {felhasznalonev},\ngyőzelmek: {winCounter},\n vereségek: {failcounter} ");
             leaderboard.Add(new Player($"{felhasznalonev}", 0, 0));
-            string json = JsonSerializer.Serialize(p, options);
+            string json = JsonSerializer.Serialize(leaderboard[i], options);
             File.WriteAllText("leaderboard.json", json);
+            newUser = true;
         }
     }
+    if (newUser == true)
+        Console.WriteLine($"Új fiók létrehozva: \nfelhasználónév: {felhasznalonev},\ngyőzelmek: {winCounter},\nvereségek: {failcounter} ");
     
 }
 
@@ -82,6 +85,19 @@ void dicsosegtabla()
     foreach (Player p in leaderboard)
     {
         string json = JsonSerializer.Serialize(p, options);
+        Console.WriteLine($"Felhasználónév: {p.Username}        Győzelmek: {p.wins}        Vereségek: {p.looses}");
+    }
+}
+
+void leaderboardUpdate()
+{
+    for (int i = 0; i < leaderboard.Count; i++)
+    {
+        if (felhasznaloNev = leaderboard[i])
+        {
+            leaderboard[i].wins++;
+            leaderboard[i].looses++;
+        }
     }
 }
 
@@ -97,7 +113,9 @@ void fomenuKiir()
     Console.WriteLine("+------------------------+");
     Console.WriteLine("|    4.  LeaderBoard     |");
     Console.WriteLine("+------------------------+");
-    Console.WriteLine("|   ESC    Kilépés       |");
+    Console.WriteLine("|    5.  Controls        |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|   ESC  Kilépés         |");
     Console.WriteLine("+------------------------+");
     Console.ResetColor();
 }
@@ -105,6 +123,7 @@ void fomenuKiir()
 
 void fomenuhasznalat()
 {
+    account();
     do
     {
         fomenuKiir();
@@ -139,7 +158,7 @@ void fomenuhasznalat()
                 break;
 
             case '4':
-                string leaderboard = File.ReadAllText("leaderboard.json");
+                dicsosegtabla();
                 break;
 
             /* a \x1b az escape-et jelöli, a .KeyChar miatt kell használni, mert nem az nem a lenyomott betű információját, hanem karakterét figyeli */
@@ -316,11 +335,12 @@ void kiertekel()
         else
         {
             Console.ForegroundColor= ConsoleColor.Red;
-            Console.WriteLine("*");
+            Console.Write("*");
             Console.ResetColor();
         }
 
     }
+    Console.WriteLine();
 }
 
 bool jatek(int korok, int nehezseg)
