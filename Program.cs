@@ -79,14 +79,14 @@ void account()
         leaderboard.Add(newPlayer);
         newUser = true;
         string json = JsonSerializer.Serialize(leaderboard, options);
-        File.WriteAllText("leaderboard.json", json);
+        File.WriteAllText("scoreboard.json", json);
     }
     if (newUser == true)
         Console.WriteLine($"Új fiók létrehozva: \nfelhasználónév: {felhasznaloNev},\ngyőzelmek: {winCounter},\nvereségek: {failcounter} ");
 }     
     
 
-void dicsosegtabla()
+void eredmenytabla()
 {
     foreach (Player p in leaderboard)
     {
@@ -95,7 +95,7 @@ void dicsosegtabla()
     }
 }
 
-void leaderboardUpdate()
+void scoreboardUpdate()
 {
     bool found = false;
 
@@ -111,12 +111,39 @@ void leaderboardUpdate()
         }
     }
     string jsonOutput = JsonSerializer.Serialize(leaderboard, options);
-    File.WriteAllText("leaderboard.json", jsonOutput);
+    File.WriteAllText("scoreboard.json", jsonOutput);
     foreach(var element in leaderboard)
     {
         Console.WriteLine(element.wins);
     }
     Console.ReadKey();
+}
+
+void controls()
+{
+    Console.ForegroundColor = ConsoleColor.Yellow;
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|        Controls        |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|   nyomd meg a gombot:  |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|        p - piros       |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|        k - kék         |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|        z - zöld        |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|      r - rózsaszín     |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|        l - lila        |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|       b - fekete       |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|        w - fehér       |");
+    Console.WriteLine("+------------------------+");
+    Console.WriteLine("|        s - sárga       |");
+    Console.WriteLine("+------------------------+");
+    Console.ResetColor();
 }
 
 
@@ -130,7 +157,7 @@ void fomenuKiir()
     Console.WriteLine("+------------------------+");
     Console.WriteLine("|    3.  Nehéz Játék     |");
     Console.WriteLine("+------------------------+");
-    Console.WriteLine("|    4.  LeaderBoard     |");
+    Console.WriteLine("|    4.  ScoreBoard      |");
     Console.WriteLine("+------------------------+");
     Console.WriteLine("|    5.  Controls        |");
     Console.WriteLine("+------------------------+");
@@ -142,7 +169,7 @@ void fomenuKiir()
 
 void fomenuhasznalat()
 {
-    account();
+
     do
     {
         fomenuKiir();
@@ -152,6 +179,7 @@ void fomenuhasznalat()
         switch (input)
         {
             case '1':
+                Console.Clear();
                 jatek(korokKonnyu, konnyu);
                 Console.WriteLine(winCounter);
                 Console.WriteLine(failcounter);
@@ -161,6 +189,7 @@ void fomenuhasznalat()
                 break;
 
             case '2':
+                Console.Clear();
                 jatek(korokKozepes, kozepes);
                 Console.WriteLine(winCounter);
                 Console.WriteLine(failcounter);
@@ -169,6 +198,7 @@ void fomenuhasznalat()
                 break;
 
             case '3':
+                Console.Clear();
                 jatek(korokNehez, nehez);
                 Console.WriteLine(winCounter);
                 Console.WriteLine(failcounter);
@@ -177,7 +207,15 @@ void fomenuhasznalat()
                 break;
 
             case '4':
-                dicsosegtabla();
+                Console.Clear();
+                eredmenytabla();
+                backFomenu();
+                break;
+
+            case '5':
+                controls();
+                backFomenu();
+                Console.Clear();
                 break;
 
             /* a \x1b az escape-et jelöli, a .KeyChar miatt kell használni, mert nem az nem a lenyomott betű információját, hanem karakterét figyeli */
@@ -195,6 +233,14 @@ void fomenuhasznalat()
         }
 
     } while (true);
+}
+
+void backFomenu()
+{
+    Console.WriteLine("Vissza a főmenübe: esc");
+    char useri = Console.ReadKey(true).KeyChar;
+    if (useri == '\x1b')
+        fomenuhasznalat();
 }
 
 char jatekSorsol()
@@ -304,9 +350,9 @@ void keszTablatRajzol()
 }
 
 List<char> TippetKer() {
-    bool run = true;
         for (int i = 0; i < tippeltKod.Count; i++)
         {
+            bool run = true;
             do 
             {
                 Console.Write("Adj egy színt, ami benne lehet: ");
@@ -321,13 +367,13 @@ List<char> TippetKer() {
                     else 
                     {
                         Console.WriteLine("Nem megfelelő bemenet");
-                        break;
+                        continue;
                     }
                 }
                 else 
                 {
                     Console.WriteLine("Nem megfelelő bemenet");
-                    break;
+                    continue;
                 }    
             } while (run);
         
@@ -375,18 +421,20 @@ bool jatek(int korok, int nehezseg)
             Console.WriteLine("A játéknak vége, minden színt kitaláltál");
             gyozelem = true;
             winCounter++;
-            leaderboardUpdate();
+            scoreboardUpdate();
             return gyozelem;
         }
     }
     Console.WriteLine("A körök elfogytak, a játéknak vége");
     keszTablatRajzol();
     failcounter++;
-    leaderboardUpdate();
+    scoreboardUpdate();
     gyozelem = false;
     return gyozelem;
 }
 
+
+account();
 fomenuhasznalat();
 
 /* json  */
