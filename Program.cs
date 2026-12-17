@@ -112,11 +112,6 @@ void scoreboardUpdate()
     }
     string jsonOutput = JsonSerializer.Serialize(leaderboard, options);
     File.WriteAllText("scoreboard.json", jsonOutput);
-    foreach(var element in leaderboard)
-    {
-        Console.WriteLine(element.wins);
-    }
-    Console.ReadKey();
 }
 
 void controls()
@@ -381,7 +376,7 @@ List<char> TippetKer() {
     return felfedettKod;
 }
 
-void kiertekel()
+void kiertekel(int rejtettMax)
 {
     for (int i = 0; i < rejtettKod.Count; i++)
     {
@@ -393,9 +388,18 @@ void kiertekel()
         }
         else if (rejtettKod[i] != tippeltKod[i] && rejtettKod.Contains(tippeltKod[i]))
         {
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.Write("*");
-            Console.ResetColor();
+            if (rejtettKod[0] != tippeltKod[i] && rejtettKod[rejtettMax-1] != tippeltKod[i] && rejtettKod[1] != tippeltKod[i])
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.Write("*");
+                Console.ResetColor();
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.Write("*");
+                Console.ResetColor();
+            }
         }
         else
         {
@@ -414,7 +418,7 @@ bool jatek(int korok, int nehezseg)
     for (int i = 0; i < korok; i++)
     {
         TippetKer();
-        kiertekel();
+        kiertekel(nehezseg);
         /* a system.linq beimportolása után működik, megnézi, hogy a két lista mind indexben, mind elemeiben megegyezik */
         if (rejtettKod.SequenceEqual(tippeltKod))
         {
