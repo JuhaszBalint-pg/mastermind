@@ -20,6 +20,7 @@ using System.Runtime.CompilerServices;
 using System.Linq;
 using System.IO;
 using System.Text.Json;
+using System.Runtime.InteropServices;
 
 List<char> rejtettKod = new List<char>();
 List<char> felfedettKod = new List<char>();
@@ -40,6 +41,8 @@ int winCounter = 0;
 int failcounter = 0;
 string felhasznaloNev = "";
 
+
+
 /* json */
 List<Player> leaderboard =
 [
@@ -47,38 +50,41 @@ List<Player> leaderboard =
     new Player("Gyuri", 69, 420),
     new Player ("Krisz", 40, 12),
     new Player ("Domi", 74, 0),
-    new Player ("Trisztan", 67, 67),    
+    new Player ("Trisztan", 67, 67),
 ];
 var options = new JsonSerializerOptions
 {
     WriteIndented = true
 };
 
+
 void account()
 {
     bool newUser = false;
     Console.Write("Kérlek add meg a felhasználóneved (ne használj ékezetet!) ");
-    string felhasznalonev = Console.ReadLine();
-    for (int i = 0; i < leaderboard.Count; i++)
+    felhasznaloNev = Console.ReadLine();
+
+    //firsordefault, ha van egyezés igaz értékkel tér vissza, ha nem, nullával
+    Player existingPlayer = leaderboard.FirstOrDefault(p => p.Username == felhasznaloNev);
+
+    if (existingPlayer != null)
     {
-        if (leaderboard[i].Username == felhasznalonev)
-        {
-            felhasznalonev = leaderboard[i].Username;
-            winCounter = leaderboard[i].wins;
-            failcounter = leaderboard[i].looses;
-        }
-        else
-        {
-            leaderboard.Add(new Player($"{felhasznalonev}", 0, 0));
-            string json = JsonSerializer.Serialize(leaderboard[i], options);
-            File.WriteAllText("leaderboard.json", json);
-            newUser = true;
-        }
+        Console.WriteLine($"Üdv Újra {existingPlayer.Username}, Győzelmeid száma: {existingPlayer.wins}, vereségeid száma: {existingPlayer.looses}");
+        winCounter = existingPlayer.wins;
+        failcounter = existingPlayer.looses;
+    }
+    else
+    {
+        var newPlayer = new Player(felhasznaloNev, 0, 0);
+        leaderboard.Add(newPlayer);
+        newUser = true;
+        string json = JsonSerializer.Serialize(leaderboard, options);
+        File.WriteAllText("leaderboard.json", json);
     }
     if (newUser == true)
-        Console.WriteLine($"Új fiók létrehozva: \nfelhasználónév: {felhasznalonev},\ngyőzelmek: {winCounter},\nvereségek: {failcounter} ");
+        Console.WriteLine($"Új fiók létrehozva: \nfelhasználónév: {felhasznaloNev},\ngyőzelmek: {winCounter},\nvereségek: {failcounter} ");
+}     
     
-}
 
 void dicsosegtabla()
 {
@@ -91,15 +97,28 @@ void dicsosegtabla()
 
 void leaderboardUpdate()
 {
+    bool found = false;
+
     for (int i = 0; i < leaderboard.Count; i++)
     {
-        if (felhasznaloNev = leaderboard[i])
+        if (leaderboard[i].Username == felhasznaloNev)
         {
-            leaderboard[i].wins++;
-            leaderboard[i].looses++;
+            leaderboard[i].wins = winCounter;
+            leaderboard[i].looses = failcounter;
+
+            found = true;
+            break;
         }
     }
+    string jsonOutput = JsonSerializer.Serialize(leaderboard, options);
+    File.WriteAllText("leaderboard.json", jsonOutput);
+    foreach(var element in leaderboard)
+    {
+        Console.WriteLine(element.wins);
+    }
+    Console.ReadKey();
 }
+
 
 void fomenuKiir()
 {
@@ -356,11 +375,14 @@ bool jatek(int korok, int nehezseg)
             Console.WriteLine("A játéknak vége, minden színt kitaláltál");
             gyozelem = true;
             winCounter++;
+            leaderboardUpdate();
             return gyozelem;
         }
     }
     Console.WriteLine("A körök elfogytak, a játéknak vége");
+    keszTablatRajzol();
     failcounter++;
+    leaderboardUpdate();
     gyozelem = false;
     return gyozelem;
 }
@@ -368,27 +390,16 @@ bool jatek(int korok, int nehezseg)
 fomenuhasznalat();
 
 /* json  */
-record Player(string Username, int wins, int looses);
+class Player
+{
+    public string Username { get; set; }
+    public int wins { get; set; }
+    public int looses { get; set; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    public Player(string username, int wins, int looses)
+    {
+        Username = username;
+        this.wins = wins;
+        this.looses = looses;
+    }
+}
