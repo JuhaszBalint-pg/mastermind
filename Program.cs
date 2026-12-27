@@ -62,15 +62,20 @@ var options = new JsonSerializerOptions
 void account()
 {
     bool newUser = false;
-    Console.Write("Kérlek add meg a felhasználóneved (ne használj ékezetet!) ");
+    Console.ForegroundColor = ConsoleColor.Yellow;
+    Console.WriteLine("+----------------------------------------------------------------------+");
+    Console.Write("| Kérlek add meg a felhasználóneved (ne használj ékezetet!) ");
     felhasznaloNev = Console.ReadLine();
+    Console.WriteLine("+----------------------------------------------------------------------+");
 
     //firsordefault, ha van egyezés igaz értékkel tér vissza, ha nem, nullával
     Player existingPlayer = leaderboard.FirstOrDefault(p => p.Username == felhasznaloNev);
 
     if (existingPlayer != null)
     {
-        Console.WriteLine($"Üdv Újra {existingPlayer.Username}, Győzelmeid száma: {existingPlayer.wins}, vereségeid száma: {existingPlayer.looses}");
+        Console.WriteLine("+-----------------------+");
+        Console.WriteLine($"| Üdv Újra {existingPlayer.Username}       |\n| Győzelmeid száma: {existingPlayer.wins} |\n| vereségeid száma: {existingPlayer.looses}   |");
+        Console.WriteLine("+-----------------------+");
         winCounter = existingPlayer.wins;
         failcounter = existingPlayer.looses;
     }
@@ -83,7 +88,11 @@ void account()
         File.WriteAllText("scoreboard.json", json);
     }
     if (newUser == true)
-        Console.WriteLine($"Új fiók létrehozva: \nfelhasználónév: {felhasznaloNev},\ngyőzelmek: {winCounter},\nvereségek: {failcounter} ");
+    {
+        Console.WriteLine("+-----------------------+");
+        Console.WriteLine($"| Új fiók létrehozva:   |\n| Felhasználónév: {felhasznaloNev}   |\n| Győzelmeid száma: {winCounter}   |\n| Vereségeid száma: {failcounter}   |");
+        Console.WriteLine("+-----------------------+");
+    }
 }     
     
 
@@ -165,7 +174,8 @@ void fomenuKiir()
 
 void fomenuhasznalat()
 {
-
+    Thread.Sleep(4000);
+    Console.Clear();
     do
     {
         fomenuKiir();
@@ -176,30 +186,26 @@ void fomenuhasznalat()
         {
             case '1':
                 Console.Clear();
+                Console.ForegroundColor = ConsoleColor.Green;
                 jatek(korokKonnyu, konnyu);
-                Console.WriteLine(winCounter);
-                Console.WriteLine(failcounter);
-
                 Thread.Sleep(2500);
                 Console.Clear();
                 break;
 
             case '2':
                 Console.Clear();
+                Console.ForegroundColor = ConsoleColor.Cyan;
                 jatek(korokKozepes, kozepes);
-                Console.WriteLine(winCounter);
-                Console.WriteLine(failcounter);
-
                 Thread.Sleep(2500);
+                Console.Clear();
                 break;
 
             case '3':
                 Console.Clear();
+                Console.ForegroundColor = ConsoleColor.Magenta;
                 jatek(korokNehez, nehez);
-                Console.WriteLine(winCounter);
-                Console.WriteLine(failcounter);
-
                 Thread.Sleep(2500);
+                Console.Clear();
                 break;
 
             case '4':
@@ -477,14 +483,22 @@ bool jatek(int korok, int nehezseg)
         /* a system.linq beimportolása után működik, megnézi, hogy a két lista mind indexben, mind elemeiben megegyezik */
         if (rejtettKod.SequenceEqual(tippeltKod))
         {
-            Console.WriteLine("A játéknak vége, minden színt kitaláltál");
+            Console.ForegroundColor= ConsoleColor.Green;
+            Console.WriteLine("+------------------------------------------+");
+            Console.WriteLine("| A játéknak vége, minden színt kitaláltál |");
+            Console.WriteLine($"| Frissített győzelmeid száma {winCounter} |");
+            Console.WriteLine("+------------------------------------------+");
             gyozelem = true;
             winCounter++;
             scoreboardUpdate();
             return gyozelem;
         }
     }
-    Console.WriteLine("A körök elfogytak, a játéknak vége");
+    Console.ForegroundColor = ConsoleColor.Red;
+    Console.WriteLine("+--------------------------------------------+");
+    Console.WriteLine("|     A körök elfogytak, a játéknak vége     |");
+    Console.WriteLine($"| Frissített verességeid száma {failcounter} |");
+    Console.WriteLine("+--------------------------------------------+");
     keszTablatRajzol();
     failcounter++;
     scoreboardUpdate();
