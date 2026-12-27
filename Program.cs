@@ -43,6 +43,7 @@ string felhasznaloNev = "";
 
 
 
+
 /* json */
 List<Player> leaderboard =
 [
@@ -376,8 +377,9 @@ List<char> TippetKer() {
     return felfedettKod;
 }
 
-void kiertekel(int rejtettMax)
+void kiertekel()
 {
+    /*
     for (int i = 0; i < rejtettKod.Count; i++)
     {
         if (rejtettKod[i] == tippeltKod[i])
@@ -410,6 +412,59 @@ void kiertekel(int rejtettMax)
 
     }
     Console.WriteLine();
+    */
+
+    // ai segítséggel - 
+    int n = rejtettKod.Count;
+    ConsoleColor[] eredmeny = new ConsoleColor[n];
+    bool[] rejtettFelhasznalva = new bool[n];
+    bool[] tippeltFelhasznalva = new bool[n];
+
+    for (int i = 0; i < n; i++)
+    {
+        if (rejtettKod[i] == tippeltKod[i])
+        {
+            tippeltFelhasznalva[i] = true;
+            rejtettFelhasznalva[i] = true;
+            eredmeny[i] = ConsoleColor.Green;
+        }
+    }
+
+    for (int i = 0; i < n; i++)
+    {
+        if (tippeltFelhasznalva[i])
+            continue;
+
+        int talalatIndex = -1;
+        for (int j = 0; j < n; j++)
+        {
+            if (!rejtettFelhasznalva[j] && rejtettKod[j] == tippeltKod[i])
+            {
+                talalatIndex = j;
+                break;
+            }
+        }
+
+        if (talalatIndex != -1)
+        {
+            eredmeny[i] = ConsoleColor.Yellow;
+            rejtettFelhasznalva[talalatIndex] = true;
+        }
+        else
+        {
+            eredmeny[i] = ConsoleColor.Red;
+        }
+
+    }
+
+    foreach (ConsoleColor szin in eredmeny)
+    {
+        Console.ForegroundColor = szin;
+        Console.Write('*');
+        Console.ResetColor();
+    }
+    Console.WriteLine();
+
 }
 
 bool jatek(int korok, int nehezseg)
@@ -418,7 +473,7 @@ bool jatek(int korok, int nehezseg)
     for (int i = 0; i < korok; i++)
     {
         TippetKer();
-        kiertekel(nehezseg);
+        kiertekel();
         /* a system.linq beimportolása után működik, megnézi, hogy a két lista mind indexben, mind elemeiben megegyezik */
         if (rejtettKod.SequenceEqual(tippeltKod))
         {
@@ -455,3 +510,26 @@ class Player
         this.looses = looses;
     }
 }
+
+
+/*
+// Optional: in classic Mastermind, feedback pegs are unsorted so they don't leak positions.
+// Remove the next line if you intentionally want per-slot colors.
+Array.Sort(eredmeny, (a, b) => ColorOrder(a).CompareTo(ColorOrder(b)));
+
+for (int i = 0; i < n; i++)
+{
+    Console.ForegroundColor = eredmeny[i];
+    Console.Write("*");
+    Console.ResetColor();
+}
+Console.WriteLine();
+
+
+static int ColorOrder(ConsoleColor color) => color switch
+{
+    ConsoleColor.Green => 0,
+    ConsoleColor.Yellow => 1,
+    _ => 2
+};
+*/
